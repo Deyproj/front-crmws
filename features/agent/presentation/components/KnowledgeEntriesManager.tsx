@@ -86,8 +86,8 @@ export function KnowledgeEntriesManager() {
                 initial={entry}
                 saving={saving}
                 onCancel={() => setEditingId(null)}
-                onSubmit={async (question, answer, active) => {
-                  const ok = await update(entry.id, question, answer, active);
+                onSubmit={async (question, answer, active, welcomePromotion) => {
+                  const ok = await update(entry.id, question, answer, active, welcomePromotion);
                   if (ok) setEditingId(null);
                 }}
               />
@@ -97,7 +97,7 @@ export function KnowledgeEntriesManager() {
                 entry={entry}
                 saving={saving}
                 onEdit={() => setEditingId(entry.id)}
-                onToggleActive={() => update(entry.id, entry.question, entry.answer, !entry.active)}
+                onToggleActive={() => update(entry.id, entry.question, entry.answer, !entry.active, entry.welcomePromotion)}
               />
             )
           )}
@@ -108,8 +108,8 @@ export function KnowledgeEntriesManager() {
         <KnowledgeEntryForm
           saving={saving}
           onCancel={() => setCreating(false)}
-          onSubmit={async (question, answer) => {
-            const ok = await create(question, answer);
+          onSubmit={async (question, answer, _active, welcomePromotion) => {
+            const ok = await create(question, answer, welcomePromotion);
             if (ok) setCreating(false);
           }}
         />
@@ -141,6 +141,11 @@ function KnowledgeEntryCard({
     <div className="flex flex-col gap-[var(--space-4)] rounded-lg border border-border bg-surface p-[var(--space-7)]">
       <div className="flex items-start justify-between gap-[var(--space-5)]">
         <p className="text-sm font-semibold text-ink">{entry.question}</p>
+        {entry.welcomePromotion && (
+          <span className="shrink-0 rounded-full bg-brand px-[var(--space-4)] py-[2px] text-[10px] font-semibold uppercase text-on-brand">
+            Promoción vigente
+          </span>
+        )}
         <span
           className={`shrink-0 rounded-full px-[var(--space-4)] py-[2px] text-[10px] font-semibold uppercase ${
             entry.active ? 'bg-success-bg text-success' : 'bg-app text-muted'
@@ -181,17 +186,18 @@ function KnowledgeEntryForm({
   initial?: KnowledgeEntry;
   saving: boolean;
   onCancel: () => void;
-  onSubmit: (question: string, answer: string, active: boolean) => void;
+  onSubmit: (question: string, answer: string, active: boolean, welcomePromotion: boolean) => void;
 }) {
   const [question, setQuestion] = useState(initial?.question ?? '');
   const [answer, setAnswer] = useState(initial?.answer ?? '');
   const [active, setActive] = useState(initial?.active ?? true);
+  const [welcomePromotion, setWelcomePromotion] = useState(initial?.welcomePromotion ?? false);
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (question.trim() && answer.trim()) onSubmit(question.trim(), answer.trim(), active);
+        if (question.trim() && answer.trim()) onSubmit(question.trim(), answer.trim(), active, welcomePromotion);
       }}
       className="flex flex-col gap-[var(--space-5)] rounded-lg border border-border bg-surface p-[var(--space-7)]"
     >
@@ -226,6 +232,21 @@ function KnowledgeEntryForm({
           Activa
         </label>
       )}
+      <label className="flex items-start gap-[var(--space-4)] text-sm text-ink">
+        <input
+          type="checkbox"
+          checked={welcomePromotion}
+          onChange={(e) => setWelcomePromotion(e.target.checked)}
+          className="mt-[2px] size-4 rounded border-border accent-[var(--color-brand)]"
+        />
+        <span>
+          Promoción vigente
+          <span className="block text-xs text-secondary">
+            El agente la entrega junto con el saludo en el primer mensaje de cada conversación, aunque el cliente
+            solo salude. Incluye precio, vigencia y cómo inscribirse. Puedes marcar varias.
+          </span>
+        </span>
+      </label>
       <div className="flex gap-[var(--space-4)]">
         <button
           type="submit"

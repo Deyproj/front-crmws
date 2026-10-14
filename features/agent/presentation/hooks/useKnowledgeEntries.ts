@@ -31,11 +31,11 @@ export function useKnowledgeEntries() {
     load();
   }, [load]);
 
-  async function create(question: string, answer: string): Promise<boolean> {
+  async function create(question: string, answer: string, welcomePromotion: boolean): Promise<boolean> {
     setSaving(true);
     setError(null);
     try {
-      const entry = await createKnowledgeEntry(question, answer);
+      const entry = await createKnowledgeEntry(question, answer, welcomePromotion);
       setEntries((prev) => [entry, ...prev]);
       return true;
     } catch (err) {
@@ -46,11 +46,17 @@ export function useKnowledgeEntries() {
     }
   }
 
-  async function update(id: string, question: string, answer: string, active: boolean): Promise<boolean> {
+  async function update(
+    id: string,
+    question: string,
+    answer: string,
+    active: boolean,
+    welcomePromotion: boolean
+  ): Promise<boolean> {
     setSaving(true);
     setError(null);
     try {
-      const entry = await updateKnowledgeEntry(id, question, answer, active);
+      const entry = await updateKnowledgeEntry(id, question, answer, active, welcomePromotion);
       setEntries((prev) => prev.map((e) => (e.id === id ? entry : e)));
       return true;
     } catch (err) {

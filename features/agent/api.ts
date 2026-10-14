@@ -86,6 +86,8 @@ export interface KnowledgeEntry {
   question: string;
   answer: string;
   active: boolean;
+  /** Promoción vigente (BR-040): el agente la entrega en el primer mensaje de cada conversación. */
+  welcomePromotion: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -94,10 +96,14 @@ export async function listKnowledgeEntries(): Promise<KnowledgeEntry[]> {
   return apiFetch<KnowledgeEntry[]>('/api/agent/knowledge-entries');
 }
 
-export async function createKnowledgeEntry(question: string, answer: string): Promise<KnowledgeEntry> {
+export async function createKnowledgeEntry(
+  question: string,
+  answer: string,
+  welcomePromotion = false
+): Promise<KnowledgeEntry> {
   return apiFetch<KnowledgeEntry>('/api/agent/knowledge-entries', {
     method: 'POST',
-    body: JSON.stringify({ question, answer }),
+    body: JSON.stringify({ question, answer, welcomePromotion }),
   });
 }
 
@@ -105,10 +111,11 @@ export async function updateKnowledgeEntry(
   id: string,
   question: string,
   answer: string,
-  active: boolean
+  active: boolean,
+  welcomePromotion: boolean
 ): Promise<KnowledgeEntry> {
   return apiFetch<KnowledgeEntry>(`/api/agent/knowledge-entries/${id}`, {
     method: 'PATCH',
-    body: JSON.stringify({ question, answer, active }),
+    body: JSON.stringify({ question, answer, active, welcomePromotion }),
   });
 }
