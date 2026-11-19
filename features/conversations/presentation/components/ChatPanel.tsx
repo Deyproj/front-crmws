@@ -13,6 +13,7 @@ import type { QuickReply } from '@/features/quickReplies';
 import { TemplateSendPanel } from './TemplateSendPanel';
 import { initials } from '@/lib/utils/initials';
 import { formatWhatsAppText } from '@/lib/utils/formatWhatsAppText';
+import { formatChatTimestamp } from '@/lib/utils/formatRelativeTime';
 import {
   SendIcon,
   BotIcon,
@@ -563,7 +564,7 @@ function ChatBubble({
   advisorName: string | null;
   onOpenImage: (url: string) => void;
 }) {
-  const time = new Date(message.sentAt).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+  const time = formatChatTimestamp(message.sentAt);
 
   const isInbound = message.direction === 'INBOUND';
   // SYSTEM es el aviso de transferencia que el propio agente envía al escalar — es su
