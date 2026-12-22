@@ -148,7 +148,7 @@ export const TEMPLATE_CATEGORY_LABELS: Record<TemplateCategory, string> = {
   COURTESY_REMINDER: 'Recordatorio de cortesía',
   GYMSOFT_REMINDER: 'Recordatorio de vencimiento (GymSoft)',
   FIRST_CONTACT: 'Primer contacto / reapertura manual',
-  BROADCAST: 'Difusión masiva',
+  BROADCAST: 'Envíos masivos',
 };
 
 /** Refleja MessageTemplateResponse (api-crmws, channel/presentation/MessageTemplateResponse.java). */

@@ -24,7 +24,7 @@ export function useBroadcasts() {
       setTotalPages(result.totalPages);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudieron cargar las difusiones');
+      setError(err instanceof Error ? err.message : 'No se pudieron cargar los envíos');
     } finally {
       setLoading(false);
     }

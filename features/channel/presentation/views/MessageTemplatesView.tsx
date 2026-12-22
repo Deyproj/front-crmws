@@ -33,7 +33,7 @@ export function MessageTemplatesView() {
     <>
       <p className="max-w-3xl text-sm text-secondary">
         Mensajes preaprobados por Meta — los únicos que se pueden enviar fuera de la ventana de 24h. Se usan en los
-        recordatorios automáticos, la difusión masiva y para reabrir una conversación. Créalas en Meta Business Manager
+        recordatorios automáticos, los envíos masivos y para reabrir una conversación. Créalas en Meta Business Manager
         y sincronízalas acá.
       </p>
 

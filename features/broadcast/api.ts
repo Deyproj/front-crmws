@@ -6,6 +6,8 @@ const DEFAULT_PAGE_SIZE = 50;
 /** Mismos valores por defecto que Broadcast.java (api-crmws, broadcast/domain). */
 export const DEFAULT_DAILY_LIMIT = 250;
 export const DEFAULT_ADVISOR_REPLY_WINDOW_HOURS = 48;
+/** Tope de `contactIds` en CreateBroadcastRequest.java. */
+export const MAX_SELECTED_RECIPIENTS = 1000;
 
 /** Refleja BroadcastReplyHandling (api-crmws, broadcast/domain). */
 export const BROADCAST_REPLY_HANDLINGS = ['AI', 'ADVISOR'] as const;
@@ -91,6 +93,8 @@ export interface CreateBroadcastInput {
   dailyLimit: number;
   /** `null` = enviar ya. */
   scheduledAt: string | null;
+  /** Destinatarios escogidos a mano. */
+  contactIds: string[];
 }
 
 /**

@@ -14,29 +14,25 @@ import {
   DEFAULT_DAILY_LIMIT,
   cancelBroadcast,
   createBroadcast,
-  previewBroadcastAudience,
   sendBroadcastTest,
   type Broadcast,
-  type BroadcastAudiencePreview,
   type BroadcastReplyHandling,
 } from '@/features/broadcast';
 import { useBroadcasts } from '../hooks/useBroadcasts';
 import { BroadcastRecipientsDialog } from '../components/BroadcastRecipientsDialog';
+import { RecipientPicker } from '../components/RecipientPicker';
 
 /**
- * Difusión masiva (BR-035): una plantilla aprobada por Meta enviada a los clientes con plan
- * vigente sincronizados desde GymSoft.
- *
- * La vista previa se muestra **antes** de confirmar, con los excluidos y su motivo, porque una vez
- * creada la campaña la audiencia queda congelada y lo ya enviado no se puede deshacer.
+ * Envíos masivos (BR-035): una plantilla aprobada por Meta, de categoría "Envíos masivos",
+ * enviada a los clientes que el OWNER escoge. Se confirma antes de crear porque la audiencia
+ * queda congelada y lo ya enviado no se puede deshacer.
  */
 export function BroadcastsView() {
   const { broadcasts, page, totalPages, loading, error, goToPage, reload } = useBroadcasts();
 
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
   const [templatesError, setTemplatesError] = useState<string | null>(null);
-  const [preview, setPreview] = useState<BroadcastAudiencePreview | null>(null);
-  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const [name, setName] = useState('');
   const [templateId, setTemplateId] = useState('');
@@ -69,19 +65,6 @@ export function BroadcastsView() {
       );
   }, []);
 
-  useEffect(() => {
-    const limit = Number(dailyLimit);
-    if (!Number.isFinite(limit) || limit < 1) return;
-    previewBroadcastAudience(limit)
-      .then((result) => {
-        setPreview(result);
-        setPreviewError(null);
-      })
-      .catch((err: unknown) =>
-        setPreviewError(err instanceof Error ? err.message : 'No se pudo calcular la audiencia')
-      );
-  }, [dailyLimit]);
-
   /**
    * Una plantilla aprobada por Meta no se puede editar después, y la campaña le llega a miles: ver
    * el mensaje real en un WhatsApp propio antes de lanzarla es la única forma de detectar a tiempo
@@ -112,7 +95,8 @@ export function BroadcastsView() {
     setFormError(null);
     setSuccessMessage(null);
     if (!name.trim()) return setFormError('Ponle un nombre a la campaña para poder reconocerla después.');
-    if (!templateId) return setFormError('Elige una plantilla clasificada como "Difusión masiva".');
+    if (!templateId) return setFormError('Elige una plantilla clasificada como "Envíos masivos".');
+    if (selected.size === 0) return setFormError('Escoge al menos un destinatario.');
     if (scheduleLater && !scheduledAtLocal) return setFormError('Indica la fecha y hora de envío.');
     setConfirming(true);
   }
@@ -128,21 +112,23 @@ export function BroadcastsView() {
         advisorReplyWindowHours: Number(windowHours),
         dailyLimit: Number(dailyLimit),
         scheduledAt: scheduleLater ? new Date(scheduledAtLocal).toISOString() : null,
+        contactIds: [...selected],
       });
       setSuccessMessage(
-        `Difusión "${created.name}" creada con ${created.totalRecipients} destinatario(s).` +
+        `Envío "${created.name}" creado con ${created.totalRecipients} destinatario(s).` +
           (created.totalRecipients > created.dailyLimit
             ? ` Se enviará por tandas de ${created.dailyLimit} por día.`
             : '')
       );
       setName('');
       setTemplateId('');
+      setSelected(new Set());
       setScheduleLater(false);
       setScheduledAtLocal('');
       setConfirming(false);
       reload();
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'No se pudo crear la difusión');
+      setFormError(err instanceof Error ? err.message : 'No se pudo crear el envío');
       setConfirming(false);
     } finally {
       setCreating(false);
@@ -157,7 +143,7 @@ export function BroadcastsView() {
       setCancelTarget(null);
       reload();
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'No se pudo cancelar la difusión');
+      setFormError(err instanceof Error ? err.message : 'No se pudo cancelar el envío');
       setCancelTarget(null);
     } finally {
       setCreating(false);
@@ -169,29 +155,18 @@ export function BroadcastsView() {
   return (
     <div className="flex h-full flex-col">
       <header className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-y-[var(--space-3)] border-b border-border bg-surface px-[var(--space-7)] py-[var(--space-3)] sm:px-[var(--space-9)]">
-        <h1 className="text-base font-bold tracking-tight text-ink">Difusión</h1>
+        <h1 className="text-base font-bold tracking-tight text-ink">Envíos masivos</h1>
       </header>
 
       <div className="flex-1 overflow-y-auto p-[var(--space-9)]">
         <div className="flex flex-col gap-[var(--space-7)]">
           <p className="max-w-3xl text-sm text-secondary">
-            Envía una plantilla aprobada por Meta a los clientes con plan vigente sincronizados desde GymSoft. La
-            audiencia queda congelada al crear la campaña y lo enviado no se puede deshacer.
+            Envía una plantilla aprobada por Meta a los clientes que escojas, ahora o en la fecha que
+            programes. Lo enviado no se puede deshacer.
           </p>
 
           <section className="rounded-xl border border-border bg-surface p-[var(--space-7)]">
-            <p className="text-xs font-semibold uppercase tracking-wide text-secondary">Nueva difusión</p>
-
-            {preview && (
-              <div className="mt-[var(--space-5)] flex flex-wrap gap-[var(--space-7)] rounded-lg border border-border bg-app px-[var(--space-6)] py-[var(--space-5)]">
-                <Metric label="Le llega a" value={preview.recipients} highlight />
-                <Metric label="Con plan vigente" value={preview.currentPlanClients} />
-                <Metric label="Sin WhatsApp válido" value={preview.excludedWithoutPhone} />
-                <Metric label="Teléfono repetido" value={preview.excludedDuplicatePhone} />
-                <Metric label="Días estimados" value={preview.estimatedDays} />
-              </div>
-            )}
-            {previewError && <p className="mt-[var(--space-4)] text-xs text-danger">{previewError}</p>}
+            <p className="text-xs font-semibold uppercase tracking-wide text-secondary">Nuevo envío</p>
 
             <form onSubmit={handleSubmit} className="mt-[var(--space-6)] flex flex-col gap-[var(--space-5)]">
               <label className="flex flex-col gap-[var(--space-3)] text-xs font-semibold text-secondary">
@@ -200,7 +175,7 @@ export function BroadcastsView() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   maxLength={120}
-                  placeholder="Promoción de septiembre"
+                  placeholder="Novedades de enero"
                   className="rounded-md border border-border bg-app px-[var(--space-5)] py-[var(--space-4)] text-sm font-normal text-ink placeholder-secondary focus:outline-none"
                 />
               </label>
@@ -214,8 +189,10 @@ export function BroadcastsView() {
                 >
                   <option value="">Elige una plantilla…</option>
                   {templates.map((template) => (
-                    <option key={template.id} value={template.id}>
+                    // El backend solo sabe llenar {{1}} (nombre del cliente).
+                    <option key={template.id} value={template.id} disabled={template.variableCount > 1}>
                       {template.name} ({template.languageCode})
+                      {template.variableCount > 1 ? ' — tiene más de una variable' : ''}
                     </option>
                   ))}
                 </select>
@@ -223,9 +200,9 @@ export function BroadcastsView() {
               {templatesError && <p className="text-xs text-danger">{templatesError}</p>}
               {!templatesError && templates.length === 0 && (
                 <p className="text-xs text-secondary">
-                  No hay plantillas de difusión todavía. Créala en Meta, sincronízala en{' '}
+                  No hay plantillas de envíos masivos todavía. Créala en Meta, sincronízala en{' '}
                   <Link href="/settings/templates" className="font-semibold text-brand hover:underline">Configuración → Plantillas de Meta</Link>{' '}
-                  y clasifícala como &ldquo;Difusión masiva&rdquo;.
+                  y clasifícala como &ldquo;Envíos masivos&rdquo;.
                 </p>
               )}
               {selectedTemplate && (
@@ -257,6 +234,8 @@ export function BroadcastsView() {
                   {testError && <p className="w-full text-xs text-danger">{testError}</p>}
                 </div>
               )}
+
+              <RecipientPicker selected={selected} onChange={setSelected} />
 
               <div className="flex flex-wrap gap-[var(--space-6)]">
                 <label className="flex flex-col gap-[var(--space-3)] text-xs font-semibold text-secondary">
@@ -339,15 +318,15 @@ export function BroadcastsView() {
           </section>
 
           <section className="flex flex-col gap-[var(--space-5)]">
-            <p className="text-sm font-semibold uppercase text-muted">Difusiones</p>
+            <p className="text-sm font-semibold uppercase text-muted">Envíos</p>
             {error && <p className="text-sm text-danger">{error}</p>}
             {loading ? (
               <p className="text-sm text-secondary">Cargando...</p>
             ) : broadcasts.length === 0 ? (
               <EmptyState
                 icon={<SendIcon className="size-6" />}
-                title="Sin difusiones todavía"
-                description="Crea una arriba para enviarle una plantilla a los clientes con plan vigente."
+                title="Sin envíos todavía"
+                description="Crea uno arriba para enviar un mensaje a los clientes que escojas."
               />
             ) : (
               <div className="overflow-x-auto rounded-lg border border-border">
@@ -434,14 +413,8 @@ export function BroadcastsView() {
 
       <ConfirmDialog
         open={confirming}
-        title="Confirmar difusión"
-        description={
-          preview
-            ? `Se le enviará "${selectedTemplate?.name ?? ''}" a ${preview.recipients} persona(s)` +
-              (preview.estimatedDays > 1 ? `, repartido en unos ${preview.estimatedDays} días.` : '.') +
-              ' Lo enviado no se puede deshacer.'
-            : 'Lo enviado no se puede deshacer.'
-        }
+        title="Confirmar envío"
+        description={`Se le enviará "${selectedTemplate?.name ?? ''}" a ${selected.size} persona(s). Lo enviado no se puede deshacer.`}
         confirmLabel={creating ? 'Creando...' : 'Enviar'}
         pending={creating}
         onConfirm={handleConfirm}
@@ -450,7 +423,7 @@ export function BroadcastsView() {
 
       <ConfirmDialog
         open={cancelTarget !== null}
-        title="Cancelar difusión"
+        title="Cancelar envío"
         description="Deja de enviar a quienes todavía no recibieron nada. Los mensajes ya enviados no se pueden deshacer."
         confirmLabel="Cancelar envío"
         cancelLabel="Volver"
@@ -476,13 +449,4 @@ function toInternationalPhone(raw: string): string {
   if (/^3\d{9}$/.test(cleaned)) return `+57${cleaned}`;
   if (/^573\d{9}$/.test(cleaned)) return `+${cleaned}`;
   return cleaned;
-}
-
-function Metric({ label, value, highlight = false }: { label: string; value: number; highlight?: boolean }) {
-  return (
-    <div className="flex flex-col gap-[var(--space-2)]">
-      <span className="text-xs text-secondary">{label}</span>
-      <span className={`text-lg font-bold leading-none ${highlight ? 'text-brand' : 'text-ink'}`}>{value}</span>
-    </div>
-  );
 }

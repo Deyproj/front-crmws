@@ -84,7 +84,7 @@ export function BroadcastRecipientsDialog({ broadcast, onClose }: { broadcast: B
           {loading ? (
             <p className="text-sm text-secondary">Cargando...</p>
           ) : recipients.length === 0 ? (
-            <p className="text-sm text-secondary">Esta difusión no tiene destinatarios.</p>
+            <p className="text-sm text-secondary">Este envío no tiene destinatarios.</p>
           ) : (
             <div className="max-h-[420px] overflow-y-auto overflow-x-auto rounded-lg border border-border">
               <table className="w-full min-w-[560px] text-left text-sm">

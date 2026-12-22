@@ -18,7 +18,7 @@ export const AUTOMATION_KIND_LABELS: Record<AutomationKind, string> = {
   FOLLOW_UP: 'Mensaje de seguimiento',
   SATISFACTION_SURVEY: 'Encuesta de satisfacción',
   GYMSOFT_EXPIRATION_REMINDER: 'Vencimiento de plan (GymSoft)',
-  BROADCAST: 'Difusión masiva',
+  BROADCAST: 'Envíos masivos',
 };
 
 /** Refleja AutomationDeliveryResponse. */

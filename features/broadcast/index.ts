@@ -15,6 +15,7 @@ export {
   BROADCAST_STATUS_LABELS,
   DEFAULT_ADVISOR_REPLY_WINDOW_HOURS,
   DEFAULT_DAILY_LIMIT,
+  MAX_SELECTED_RECIPIENTS,
   cancelBroadcast,
   createBroadcast,
   getBroadcast,
