@@ -200,7 +200,7 @@ function GymSoftReminderRuleForm({
           Solo plantillas de 2 variables (nombre y fecha de vencimiento).
         </p>
         {selectedTemplate && (
-          <p className="mt-[var(--space-3)] whitespace-pre-wrap rounded-md border border-border bg-app px-[var(--space-5)] py-[var(--space-4)] text-xs italic text-secondary">
+          <p className="whitespace-pre-wrap mt-[var(--space-3)] whitespace-pre-wrap rounded-md border border-border bg-app px-[var(--space-5)] py-[var(--space-4)] text-xs italic text-secondary">
             {selectedTemplate.bodyPreview}
           </p>
         )}

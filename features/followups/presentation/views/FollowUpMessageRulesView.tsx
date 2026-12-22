@@ -211,7 +211,7 @@ function FollowUpMessageRuleForm({
         </select>
         <p className="mt-[var(--space-2)] text-xs text-secondary">Solo plantillas de 1 variable ({'{{1}}'}=nombre).</p>
         {selectedTemplate && (
-          <p className="mt-[var(--space-3)] whitespace-pre-wrap rounded-md border border-border bg-app px-[var(--space-5)] py-[var(--space-4)] text-xs italic text-secondary">
+          <p className="whitespace-pre-wrap mt-[var(--space-3)] whitespace-pre-wrap rounded-md border border-border bg-app px-[var(--space-5)] py-[var(--space-4)] text-xs italic text-secondary">
             {selectedTemplate.bodyPreview}
           </p>
         )}

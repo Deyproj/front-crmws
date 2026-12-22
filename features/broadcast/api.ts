@@ -7,7 +7,7 @@ const DEFAULT_PAGE_SIZE = 50;
 export const DEFAULT_DAILY_LIMIT = 250;
 export const DEFAULT_ADVISOR_REPLY_WINDOW_HOURS = 48;
 /** Tope de `contactIds` en CreateBroadcastRequest.java. */
-export const MAX_SELECTED_RECIPIENTS = 1000;
+export const MAX_SELECTED_RECIPIENTS = 5000;
 
 /** Refleja BroadcastReplyHandling (api-crmws, broadcast/domain). */
 export const BROADCAST_REPLY_HANDLINGS = ['AI', 'ADVISOR'] as const;

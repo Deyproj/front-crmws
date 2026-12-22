@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SendIcon } from '@/components/ui/icons';
+import { formatWhatsAppText } from '@/lib/utils/formatWhatsAppText';
 import { listOrganizationTemplates, type MessageTemplate } from '@/features/channel';
 import {
   BROADCAST_REPLY_HANDLINGS,
@@ -151,6 +152,7 @@ export function BroadcastsView() {
   }
 
   const selectedTemplate = templates.find((t) => t.id === templateId) ?? null;
+  const estimatedDays = Number(dailyLimit) > 0 ? Math.ceil(selected.size / Number(dailyLimit)) : 0;
 
   return (
     <div className="flex h-full flex-col">
@@ -206,8 +208,8 @@ export function BroadcastsView() {
                 </p>
               )}
               {selectedTemplate && (
-                <p className="rounded-md border border-border bg-app px-[var(--space-5)] py-[var(--space-4)] text-xs text-secondary">
-                  {selectedTemplate.bodyPreview}
+                <p className="max-w-md whitespace-pre-wrap break-words rounded-lg border border-border bg-app px-[var(--space-5)] py-[var(--space-4)] text-sm text-ink">
+                  {formatWhatsAppText(selectedTemplate.bodyPreview)}
                 </p>
               )}
 
@@ -307,13 +309,20 @@ export function BroadcastsView() {
                 </p>
               )}
 
-              <button
-                type="submit"
-                disabled={creating}
-                className="self-start rounded-md bg-brand px-[var(--space-8)] py-[var(--space-4)] text-xs font-semibold text-on-brand hover:bg-brand-hover disabled:opacity-50"
-              >
-                Revisar y enviar
-              </button>
+              {/* Fija al fondo: el total y el botón se ven sin recorrer toda la pantalla. */}
+              <div className="sticky bottom-[calc(-1*var(--space-9))] flex flex-wrap items-center justify-between gap-[var(--space-4)] border-t border-border bg-surface py-[var(--space-5)]">
+                <p className="text-xs text-secondary">
+                  <strong className="text-sm text-brand">{selected.size}</strong> destinatario(s)
+                  {estimatedDays > 1 && ` · se enviará en unos ${estimatedDays} días por el tope diario`}
+                </p>
+                <button
+                  type="submit"
+                  disabled={creating || selected.size === 0}
+                  className="rounded-md bg-brand px-[var(--space-8)] py-[var(--space-4)] text-xs font-semibold text-on-brand hover:bg-brand-hover disabled:opacity-50"
+                >
+                  Revisar y enviar
+                </button>
+              </div>
             </form>
           </section>
 
@@ -414,7 +423,7 @@ export function BroadcastsView() {
       <ConfirmDialog
         open={confirming}
         title="Confirmar envío"
-        description={`Se le enviará "${selectedTemplate?.name ?? ''}" a ${selected.size} persona(s). Lo enviado no se puede deshacer.`}
+        description={`Se le enviará "${selectedTemplate?.name ?? ''}" a ${selected.size} persona(s)${estimatedDays > 1 ? `, repartido en unos ${estimatedDays} días` : ''}. Lo enviado no se puede deshacer.`}
         confirmLabel={creating ? 'Creando...' : 'Enviar'}
         pending={creating}
         onConfirm={handleConfirm}
